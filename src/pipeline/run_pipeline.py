@@ -75,4 +75,12 @@ def run_pipeline(force: bool = False):
 
 
 if __name__ == "__main__":
-    run_pipeline(force=True)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Drift-gated retraining pipeline.")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Retrain even when drift is below the threshold.",
+    )
+    run_pipeline(force=parser.parse_args().force)

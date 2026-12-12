@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "0 2 * * 1"   # Every Monday at 2am UTC
   workflow_dispatch:        # Allow manual trigger
+    inputs:
+      force:
+        description: "Retrain even when drift is below the threshold"
+        type: boolean
+        default: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -28,13 +33,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run retraining pipeline
-        run: PYTHONPATH=. python src/pipeline/run_pipeline.py
+      - name: Update drift report
+        run: PYTHONPATH=. python src/monitoring/generate_report.py
+
+      - name: Run retraining pipeline (only if drift is above the threshold)
+        run: PYTHONPATH=. python src/pipeline/run_pipeline.py ${{ inputs.force && '--force' || '' }}
 
       - name: Commit new model if promoted
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add models/xgb_champion.json
+          git add models/xgb_champion.json data/processed/drift_report.json
           git diff --staged --quiet || git commit -m "chore: auto-promote new champion model [skip ci]"
           git push
