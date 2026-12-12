@@ -13,11 +13,6 @@ All errors are on daytime rows only (actual power > 0), as in the rest of the re
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -218,6 +213,13 @@ def forecast_test(plants: dict):
 # ── 3. Figure ─────────────────────────────────────────────
 
 def make_figure(weekly: pd.DataFrame, forecast: pd.DataFrame, example: pd.DataFrame, path: Path) -> None:
+    # matplotlib is a dev dependency, so it is imported here and not at the top of the module
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
     # Example day: the test day with the median forecast error of the last week (a typical day).
     example["date"] = pd.to_datetime(example["target_time"]).dt.date
     full_days = example.groupby("date").size()
