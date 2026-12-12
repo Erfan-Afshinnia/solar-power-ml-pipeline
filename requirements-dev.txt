@@ -1,9 +1,9 @@
 -r requirements.txt
-matplotlib
-seaborn
+matplotlib==3.11.2
+seaborn==0.13.2
+pytest==9.1.1
+httpx==0.29.0
 jupyter
 notebook
 streamlit
-pytest
-scipy
 feast

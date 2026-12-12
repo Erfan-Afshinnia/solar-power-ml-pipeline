@@ -15,10 +15,10 @@ app = FastAPI(
 
 # Request & Response schemas
 class PredictionRequest(BaseModel):
-    irradiation:            float = Field(..., ge=0.0, le=1.5, example=0.8)
-    module_temperature:     float = Field(..., ge=0.0, le=100.0, example=45.0)
-    ambient_temperature:    float = Field(..., ge=10.0, le=60.0, example=32.0)
-    date_time:              str   = Field(..., example= "2020-06-01  12:00:00")
+    irradiation:            float = Field(..., ge=0.0, le=1.5, examples=[0.8])
+    module_temperature:     float = Field(..., ge=0.0, le=100.0, examples=[45.0])
+    ambient_temperature:    float = Field(..., ge=10.0, le=60.0, examples=[32.0])
+    date_time:              str   = Field(..., examples=["2020-06-01 12:00:00"])
 
 class PredictionResponse(BaseModel):
     predicted_ac_power_kw: float

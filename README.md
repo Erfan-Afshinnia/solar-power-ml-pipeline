@@ -10,7 +10,7 @@
   <img alt="Pipeline overview: plant and weather data, feature engineering into a Parquet feature store, XGBoost training on a chronological split, champion/candidate promotion by MAE, and FastAPI serving in Docker, with weekly retraining in GitHub Actions and KS-test drift monitoring." src="assets/cover_light.png">
 </picture>
 
-End-to-end ML pipeline for predicting solar plant AC power from weather and time-based features.
+End-to-end ML pipeline that estimates a solar plant's AC power from on-site weather readings and time features, plus a separate 1-hour-ahead forecast.
 
 ## Features
 
@@ -19,6 +19,8 @@ Shared feature engineering, XGBoost training, chronological evaluation, week-by-
 ## Model
 
 Inputs: `IRRADIATION`, `MODULE_TEMPERATURE`, `AMBIENT_TEMPERATURE`, `HOUR`, `MONTH`, `DAY_OF_YEAR`, `HOUR_SIN`, `HOUR_COS`
+
+The production model estimates power from weather measured at the same moment. It does not look ahead, so it is an estimate, not a forecast. The 1-hour-ahead forecast is a separate model (see [Robustness and forecasting](#robustness-and-forecasting)).
 
 Champion: `models/xgb_champion.json`
 
@@ -34,7 +36,7 @@ Test set: the last 20% of the data in time order (11–17 June 2020), scored on 
 | Random Forest | 470 | 744 | 0.990 |
 | Linear Regression (weather only) | 829 | 1,088 | 0.978 |
 
-The champion's MAE is 3.9% of the plant's mean daytime output (11,678 kW), and 44% lower than the linear baseline.
+The champion's MAE is 3.9% of the plant's mean daytime output (11,678 kW), and 44% lower than the linear baseline. This is a single test week; across four test weeks the MAE is 440–718 kW (see below).
 
 ## Robustness and forecasting
 
@@ -80,9 +82,17 @@ Docs: `http://127.0.0.1:8000/docs`
 
 ## Testing
 
-Five prediction tests cover daytime prediction, night-time behaviour, non-negative outputs, batch prediction, and missing-column validation.
+27 tests cover:
 
-Run: `pytest tests/ -v`
+- **Prediction:** daytime and night-time outputs, non-negative values, batch prediction, missing columns
+- **Features:** column order shared by training and inference, time features
+- **Retraining:** KS drift detection, the drift gate and the `--force` option, champion promotion only when MAE improves (with backup)
+- **API:** `/health`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, non-CSV files)
+- **Forecast:** the target is 1 hour ahead and every input comes from the past
+
+Run: `pip install -r requirements.txt pytest==9.1.1 httpx==0.29.0 && pytest tests/ -v`
+
+Dependencies are pinned in `requirements.txt` and tested on Python 3.13.
 
 ## Docker
 
