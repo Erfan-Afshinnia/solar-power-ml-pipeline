@@ -92,7 +92,9 @@ Run: `pytest tests/ -v`
 
 ## CI/CD
 
-GitHub Actions validates tests, Docker build, and API health. Scheduled retraining checks drift, trains a candidate, evaluates it against the champion, and promotes it only when MAE improves.
+GitHub Actions validates tests, Docker build, and API health. Scheduled retraining first updates the drift report, and trains a candidate only when at least 50% of the features show drift (KS test, p < 0.05). The candidate is evaluated against the champion and promoted only when MAE improves. A manual run can skip the drift check with the `force` option (`python src/pipeline/run_pipeline.py --force` locally).
+
+The drift check compares `data/processed/current_data.csv` with the training-period data in `data/processed/reference_data.csv`. In this demo `current_data.csv` is fixed, so the gate gives the same answer every week until new data is added there.
 
 ## Tech Stack
 
