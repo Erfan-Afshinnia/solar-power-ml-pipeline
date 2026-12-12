@@ -14,7 +14,7 @@ End-to-end ML pipeline for predicting solar plant AC power from weather and time
 
 ## Features
 
-Shared feature engineering, XGBoost training, chronological evaluation, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
+Shared feature engineering, XGBoost training, chronological evaluation, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
 
 ## Model
 
@@ -35,6 +35,38 @@ Test set: the last 20% of the data in time order (11–17 June 2020), scored on 
 | Linear Regression (weather only) | 829 | 1,088 | 0.978 |
 
 The champion's MAE is 3.9% of the plant's mean daytime output (11,678 kW), and 44% lower than the linear baseline.
+
+## Robustness and forecasting
+
+Run: `PYTHONPATH=. python src/evaluation/robustness.py`
+
+Results: `data/processed/weekly_estimation_results.csv`, `data/processed/forecast_1h_results.csv`
+
+![Week-by-week test, second plant and 1-hour forecast](data/processed/robustness_and_forecast.png)
+
+**Week-by-week test.** Four 7-day test weeks (21 May – 17 June 2020). For each week, the model is trained only on the data before it.
+
+| Test week starting | Plant 1 MAE (kW) | Plant 1 R² | Plant 2 MAE (kW) | Plant 2 R² |
+|---|---|---|---|---|
+| 21 May | 652 | 0.987 | 2,938 | 0.41 |
+| 28 May | 718 | 0.983 | 2,612 | 0.61 |
+| 04 Jun | 718 | 0.981 | 1,824 | 0.71 |
+| 11 Jun | 440 | 0.992 | 1,258 | 0.78 |
+
+Plant 1 stays at 3.9–5.8% of mean daytime output in every week. Plant 2 is worse because of inverter faults: 15% of its daylight inverter readings show zero output (Plant 1: 0.2%), which weather data cannot explain.
+
+**1-hour-ahead forecast (Plant 1).** Uses only readings up to the current time, with no weather forecast. Daytime MAE (kW):
+
+| Test week starting | Forecast | Scaled persistence | Same time yesterday | Persistence |
+|---|---|---|---|---|
+| 21 May | **2,755** | 3,398 | 3,290 | 4,760 |
+| 28 May | **2,926** | 2,962 | 3,937 | 4,571 |
+| 04 Jun | **2,945** | 3,471 | 3,902 | 5,048 |
+| 11 Jun | **2,714** | 2,775 | 3,560 | 4,289 |
+
+The forecast beats persistence and same-time-yesterday in every week, with 36–42% lower error than persistence. Against scaled persistence (power now times the usual change over the next hour), it is about 9% better on average over 5 random seeds, and about even in the week of 28 May.
+
+**Limits.** 34 days of data from one season (May–June 2020). The forecast has no weather forecast as input; a day-ahead forecast would need one.
 
 ## API
 
@@ -70,7 +102,7 @@ Python · pandas · NumPy · scikit-learn · XGBoost · FastAPI · Streamlit · 
 
 Solar Power Generation Data: https://www.kaggle.com/datasets/anikannal/solar-power-generation-data
 
-The full Plant 1 files (22 inverters, 15-minute readings, 15 May – 17 June 2020) are included in `data/raw/`.
+The full files for both plants (22 inverters each, 15-minute readings, 15 May – 17 June 2020) are included in `data/raw/`. Plant 1 trains the production model; Plant 2 is used in the robustness test.
 
 ## Author
 
