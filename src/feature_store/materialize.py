@@ -2,6 +2,7 @@ import pandas as pd
 from pathlib import Path
 
 from src.features.build_features import build_features
+from src.validation.schemas import feature_schema, generation_schema, validate, weather_schema
 
 _ROOT    = Path(__file__).resolve().parents[2]
 _GEN     = _ROOT / "data" / "raw" / "Plant_1_Generation_Data.csv"
@@ -26,6 +27,10 @@ def build_feature_dataset(until: str | None = None, save: bool = True) -> pd.Dat
         gen["DATE_TIME"], format="%d-%m-%Y %H:%M"
     )
     weather["DATE_TIME"]  = pd.to_datetime(weather["DATE_TIME"])
+
+    # Stop here if the raw data breaks a rule (src/validation/schemas.py)
+    validate(gen, generation_schema)
+    validate(weather, weather_schema)
 
     gen_agg = (gen.groupby("DATE_TIME")
                   .agg(AC_POWER=("AC_POWER", "sum"))
@@ -52,6 +57,8 @@ def build_feature_dataset(until: str | None = None, save: bool = True) -> pd.Dat
     # plant_id: entity identifier
     df["event_timestamp"] = df["DATE_TIME"].dt.tz_localize("UTC")
     df["plant_id"]        = 1  # single plant
+
+    validate(df, feature_schema)
 
     print(f"✅ Feature dataset: {len(df)} rows × {len(df.columns)} cols "
           f"({df['DATE_TIME'].min()} to {df['DATE_TIME'].max()})")
