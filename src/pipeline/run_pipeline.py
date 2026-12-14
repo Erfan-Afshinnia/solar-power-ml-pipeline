@@ -33,13 +33,15 @@ def check_drift_threshold(threshold: float = 0.5) -> bool:
         return False
 
 
-def run_pipeline(force: bool = False):
+def run_pipeline(force: bool = False) -> dict:
     """
     Full retraining pipeline:
     1. Check drift
     2. Retrain candidate
     3. Evaluate vs champion
     4. Promote if better
+
+    Returns what happened: whether it retrained, the evaluation, and whether it promoted.
     """
     print("=" * 55)
     print("  SOLAR POWER PREDICTOR — RETRAINING PIPELINE")
@@ -50,7 +52,7 @@ def run_pipeline(force: bool = False):
     should_retrain = force or check_drift_threshold()
     if not should_retrain:
         print("\n✅ Pipeline complete — no action needed.")
-        return
+        return {"retrained": False, "promoted": False}
 
     # ── Step 2: Retrain ───────────────────────────────────
     print("\n🤖 Step 2: Training Candidate Model")
@@ -72,6 +74,8 @@ def run_pipeline(force: bool = False):
     print(f"  Promoted:   {'✅ New champion deployed' if promoted else '❌ Champion unchanged'}")
     print(f"  Champion MAE after pipeline: "
           f"{evaluation['candidate_mae'] if promoted else evaluation['champion_mae']:,.1f} kW")
+    return {"retrained": True, "train_metrics": train_metrics,
+            "evaluation": evaluation, "promoted": promoted}
 
 
 if __name__ == "__main__":

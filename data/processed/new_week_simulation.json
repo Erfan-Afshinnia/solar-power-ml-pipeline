@@ -1,0 +1,56 @@
+{
+  "before_new_week": {
+    "data_until": "2020-06-10 23:45:00",
+    "tuning_fit_period": [
+      "2020-05-15 00:00:00",
+      "2020-06-01 15:30:00"
+    ],
+    "tuning_validation_period": [
+      "2020-06-01 15:45:00",
+      "2020-06-05 19:15:00"
+    ],
+    "best_params": {
+      "colsample_bytree": 1.0,
+      "learning_rate": 0.05,
+      "max_depth": 8,
+      "min_child_weight": 10,
+      "n_estimators": 200,
+      "subsample": 0.7
+    },
+    "best_validation_mae_kW": 625.4,
+    "previous_settings_validation_mae_kW": 749.47,
+    "first_champion_trained_on": [
+      "2020-05-15 00:00:00",
+      "2020-06-05 19:15:00"
+    ]
+  },
+  "new_week": {
+    "added": [
+      "2020-06-11 00:00:00",
+      "2020-06-17 23:45:00"
+    ],
+    "test_set": [
+      "2020-06-11 09:30:00",
+      "2020-06-17 23:45:00"
+    ],
+    "candidate_trained_on": [
+      "2020-05-15 00:00:00",
+      "2020-06-11 09:15:00"
+    ]
+  },
+  "drift_at_arrival": {
+    "features": {
+      "IRRADIATION": 0.0105,
+      "MODULE_TEMPERATURE": 0.0,
+      "AMBIENT_TEMPERATURE": 0.0
+    },
+    "drifted_features": 3,
+    "total_features": 3
+  },
+  "pipeline": {
+    "retrained": true,
+    "champion_mae_kW": 431.69,
+    "candidate_mae_kW": 435.96,
+    "promoted": false
+  }
+}

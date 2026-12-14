@@ -1,0 +1,515 @@
+{
+  "fit_period": [
+    "2020-05-15 00:00:00",
+    "2020-06-01 15:30:00"
+  ],
+  "validation_period": [
+    "2020-06-01 15:45:00",
+    "2020-06-05 19:15:00"
+  ],
+  "test_set_starts": "2020-06-05 19:30:00",
+  "metric": "daytime MAE (kW) on the validation period",
+  "n_random_trials": 40,
+  "search_space": {
+    "n_estimators": [
+      100,
+      200,
+      300,
+      500,
+      800
+    ],
+    "learning_rate": [
+      0.03,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "max_depth": [
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "min_child_weight": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "subsample": [
+      0.7,
+      0.8,
+      1.0
+    ],
+    "colsample_bytree": [
+      0.7,
+      0.8,
+      1.0
+    ]
+  },
+  "best_params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "max_depth": 8,
+    "min_child_weight": 10,
+    "n_estimators": 200,
+    "subsample": 0.7
+  },
+  "best_validation_mae_kW": 625.4,
+  "previous_settings_validation_mae_kW": 749.47,
+  "trials": [
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.05,
+        "max_depth": 8,
+        "min_child_weight": 10,
+        "n_estimators": 200,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 625.4
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "min_child_weight": 1,
+        "n_estimators": 100,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 645.94
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.03,
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 677.22
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.2,
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "n_estimators": 200,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 684.41
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.05,
+        "max_depth": 5,
+        "min_child_weight": 3,
+        "n_estimators": 300,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 686.31
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 1,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 694.98
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 200,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 700.62
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_child_weight": 10,
+        "n_estimators": 500,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 707.27
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.1,
+        "max_depth": 5,
+        "min_child_weight": 10,
+        "n_estimators": 100,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 714.21
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.2,
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "n_estimators": 200,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 723.19
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 500,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 734.29
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "min_child_weight": 5,
+        "n_estimators": 500,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 745.27
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "min_child_weight": 10,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 747.7
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.2,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 800,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 749.13
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "min_child_weight": 3,
+        "n_estimators": 300,
+        "subsample": 0.7
+      },
+      "previous_settings": true,
+      "validation_mae_kW": 749.47
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "min_child_weight": 1,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 752.36
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 1,
+        "n_estimators": 500,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 759.24
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "min_child_weight": 10,
+        "n_estimators": 800,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 778.35
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 793.68
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 500,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 801.21
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.2,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 800,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 802.93
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 803.01
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.2,
+        "max_depth": 4,
+        "min_child_weight": 5,
+        "n_estimators": 500,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 803.74
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.05,
+        "max_depth": 5,
+        "min_child_weight": 3,
+        "n_estimators": 200,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 819.31
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.1,
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "n_estimators": 500,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 819.32
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.1,
+        "max_depth": 4,
+        "min_child_weight": 1,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 824.48
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.2,
+        "max_depth": 5,
+        "min_child_weight": 5,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 826.3
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.2,
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "n_estimators": 300,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 827.25
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "min_child_weight": 3,
+        "n_estimators": 200,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 838.76
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.03,
+        "max_depth": 8,
+        "min_child_weight": 3,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 840.31
+    },
+    {
+      "params": {
+        "colsample_bytree": 1.0,
+        "learning_rate": 0.2,
+        "max_depth": 8,
+        "min_child_weight": 1,
+        "n_estimators": 500,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 847.93
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.2,
+        "max_depth": 8,
+        "min_child_weight": 3,
+        "n_estimators": 100,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 867.18
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.2,
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "n_estimators": 300,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 894.4
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 3,
+        "n_estimators": 100,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 911.86
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "min_child_weight": 1,
+        "n_estimators": 800,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 945.75
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.1,
+        "max_depth": 5,
+        "min_child_weight": 1,
+        "n_estimators": 200,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 968.06
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.05,
+        "max_depth": 8,
+        "min_child_weight": 1,
+        "n_estimators": 100,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 1088.17
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_child_weight": 5,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 1089.29
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "n_estimators": 100,
+        "subsample": 0.7
+      },
+      "validation_mae_kW": 1198.29
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_child_weight": 5,
+        "n_estimators": 100,
+        "subsample": 1.0
+      },
+      "validation_mae_kW": 1210.63
+    },
+    {
+      "params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "validation_mae_kW": 1212.87
+    }
+  ]
+}

@@ -14,7 +14,7 @@ End-to-end ML pipeline that estimates a solar plant's AC power from on-site weat
 
 ## Features
 
-Shared feature engineering, XGBoost training, chronological evaluation, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
+Shared feature engineering, XGBoost training, hyperparameter tuning on a time-ordered validation split, chronological evaluation, a simulation of new data arriving, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
 
 ## Model
 
@@ -26,17 +26,33 @@ Champion: `models/xgb_champion.json`
 
 A candidate replaces the champion only when its MAE is lower on the same chronological test set.
 
+Settings (`models/best_params.json`) come from `src/pipeline/tune.py`. It tries 40 random settings plus the previous ones, fits each on 15 May – 1 June, and scores it on a validation period (1–5 June) that comes before the test set. The new settings had a validation MAE of 625 kW, against 750 kW for the previous ones. Details: `models/tuning_report.json`.
+
 ## Results
 
 Test set: the last 20% of the data in time order (11–17 June 2020), scored on the 340 daytime 15-minute intervals.
 
 | Model | MAE (kW) | RMSE (kW) | R² |
 |---|---|---|---|
-| **XGBoost (champion)** | **461** | **696** | **0.991** |
+| **XGBoost (champion)** | **432** | **637** | **0.993** |
 | Random Forest | 470 | 744 | 0.990 |
 | Linear Regression (weather only) | 829 | 1,088 | 0.978 |
 
-The champion's MAE is 3.9% of the plant's mean daytime output (11,678 kW), and 44% lower than the linear baseline. This is a single test week; across four test weeks the MAE is 440–718 kW (see below).
+The champion's MAE is 3.7% of the plant's mean daytime output (11,678 kW), and 48% lower than the linear baseline. The champion was trained on data up to 5 June (see the next section); Random Forest and Linear Regression on all data before the test set. This is a single test week; across four test weeks the MAE is 447–660 kW (see below).
+
+## New-data simulation
+
+Run: `PYTHONPATH=. python src/pipeline/simulate_new_week.py`
+
+Result: `data/processed/new_week_simulation.json`
+
+The data is fixed, so this script plays one week of new data arriving:
+
+1. **Before:** the feature store holds data up to 10 June. Settings are tuned and the first champion is trained (on 15 May – 5 June).
+2. **The week of 11–17 June arrives.** The drift check compares its weather with the champion's training weather. All 3 weather features drift (KS test, p ≤ 0.011), so retraining is triggered.
+3. **Candidate vs champion.** The candidate is trained on data up to 11 June 09:15. On the newest data (11 June 09:30 – 17 June), which neither model has seen, the champion has MAE 431.7 kW and the candidate 436.0 kW. The candidate is not better, so the champion is kept.
+
+Retraining with the extra days did not help on this week, and the promotion rule stopped a worse model from replacing the champion.
 
 ## Robustness and forecasting
 
@@ -50,23 +66,25 @@ Results: `data/processed/weekly_estimation_results.csv`, `data/processed/forecas
 
 | Test week starting | Plant 1 MAE (kW) | Plant 1 R² | Plant 2 MAE (kW) | Plant 2 R² |
 |---|---|---|---|---|
-| 21 May | 652 | 0.987 | 2,938 | 0.41 |
-| 28 May | 718 | 0.983 | 2,612 | 0.61 |
-| 04 Jun | 718 | 0.981 | 1,824 | 0.71 |
-| 11 Jun | 440 | 0.992 | 1,258 | 0.78 |
+| 21 May | 582 | 0.990 | 3,113 | 0.35 |
+| 28 May | 637 | 0.987 | 2,653 | 0.61 |
+| 04 Jun | 660 | 0.982 | 1,540 | 0.79 |
+| 11 Jun | 447 | 0.992 | 1,266 | 0.80 |
 
-Plant 1 stays at 3.9–5.8% of mean daytime output in every week. Plant 2 is worse because of inverter faults: 15% of its daylight inverter readings show zero output (Plant 1: 0.2%), which weather data cannot explain.
+Plant 1 stays at 3.9–5.1% of mean daytime output in every week. Plant 2 is worse because of inverter faults: 15% of its daylight inverter readings show zero output (Plant 1: 0.2%), which weather data cannot explain.
+
+The settings were tuned on data up to 5 June, so the first three test weeks overlap the tuning period and may look slightly better than they really are. The week of 11 June is fully clean.
 
 **1-hour-ahead forecast (Plant 1).** Uses only readings up to the current time, with no weather forecast. Daytime MAE (kW):
 
 | Test week starting | Forecast | Scaled persistence | Same time yesterday | Persistence |
 |---|---|---|---|---|
-| 21 May | **2,755** | 3,398 | 3,290 | 4,760 |
-| 28 May | **2,926** | 2,962 | 3,937 | 4,571 |
-| 04 Jun | **2,945** | 3,471 | 3,902 | 5,048 |
-| 11 Jun | **2,714** | 2,775 | 3,560 | 4,289 |
+| 21 May | **2,856** | 3,398 | 3,290 | 4,760 |
+| 28 May | 2,966 | **2,962** | 3,937 | 4,571 |
+| 04 Jun | **2,963** | 3,471 | 3,902 | 5,048 |
+| 11 Jun | **2,692** | 2,775 | 3,560 | 4,289 |
 
-The forecast beats persistence and same-time-yesterday in every week, with 36–42% lower error than persistence. Against scaled persistence (power now times the usual change over the next hour), it is about 9% better on average over 5 random seeds, and about even in the week of 28 May.
+The forecast beats persistence and same-time-yesterday in every week, with 35–41% lower error than persistence. Against scaled persistence (power now times the usual change over the next hour), it is about 9% better on average over 5 random seeds, and about even in the week of 28 May.
 
 **Limits.** 34 days of data from one season (May–June 2020). The forecast has no weather forecast as input; a day-ahead forecast would need one.
 
@@ -76,17 +94,18 @@ The forecast beats persistence and same-time-yesterday in every week, with 36–
 
 Example input: `irradiation=0.8, module_temperature=45.0, ambient_temperature=32.0, date_time="2020-06-01 12:00:00"`
 
-Current champion output for this example: **22414.75 kW**
+Current champion output for this example: **22243.51 kW**
 
 Docs: `http://127.0.0.1:8000/docs`
 
 ## Testing
 
-27 tests cover:
+33 tests cover:
 
 - **Prediction:** daytime and night-time outputs, non-negative values, batch prediction, missing columns
-- **Features:** column order shared by training and inference, time features
-- **Retraining:** KS drift detection, the drift gate and the `--force` option, champion promotion only when MAE improves (with backup)
+- **Features:** column order shared by training and inference, time features, a feature store that stops at a date
+- **Retraining:** KS drift detection on weather features only (a change of dates alone is not drift), the drift gate and the `--force` option, champion promotion only when MAE improves (with backup)
+- **Tuning:** fit and validation data always come before the test set
 - **API:** `/health`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, non-CSV files)
 - **Forecast:** the target is 1 hour ahead and every input comes from the past
 
@@ -102,9 +121,9 @@ Dependencies are pinned in `requirements.txt` and tested on Python 3.13.
 
 ## CI/CD
 
-GitHub Actions validates tests, Docker build, and API health. Scheduled retraining first updates the drift report, and trains a candidate only when at least 50% of the features show drift (KS test, p < 0.05). The candidate is evaluated against the champion and promoted only when MAE improves. A manual run can skip the drift check with the `force` option (`python src/pipeline/run_pipeline.py --force` locally).
+GitHub Actions validates tests, Docker build, and API health. Scheduled retraining first updates the drift report, and trains a candidate only when at least 50% of the weather features (irradiation, module and ambient temperature) show drift (KS test, p < 0.05). The candidate is evaluated against the champion and promoted only when MAE improves. A manual run can skip the drift check with the `force` option (`python src/pipeline/run_pipeline.py --force` locally).
 
-The drift check compares `data/processed/current_data.csv` with the training-period data in `data/processed/reference_data.csv`. In this demo `current_data.csv` is fixed, so the gate gives the same answer every week until new data is added there.
+The drift check compares `data/processed/current_data.csv` (the newest data) with `data/processed/reference_data.csv` (the champion's training data). The new-data simulation writes both files. After that they stay fixed, so the weekly job gives the same answer every week until new data is added.
 
 ## Tech Stack
 

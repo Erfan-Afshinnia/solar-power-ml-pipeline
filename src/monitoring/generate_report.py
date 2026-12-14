@@ -9,11 +9,10 @@ _REF  = _ROOT / "data" / "processed" / "reference_data.csv"
 _CUR  = _ROOT / "data" / "processed" / "current_data.csv"
 _OUT  = _ROOT / "data" / "processed" / "drift_report.json"
 
-FEATURE_COLS = [
-    "IRRADIATION", "MODULE_TEMPERATURE",
-    "AMBIENT_TEMPERATURE", "HOUR", "MONTH",
-    "DAY_OF_YEAR", "HOUR_SIN", "HOUR_COS",
-]
+# Drift is checked on the weather inputs only. Calendar features (MONTH, DAY_OF_YEAR)
+# always differ between an older and a newer period, and the hour features have the
+# same daily pattern in every period, so neither says anything about real drift.
+FEATURE_COLS = ["IRRADIATION", "MODULE_TEMPERATURE", "AMBIENT_TEMPERATURE"]
 
 
 def detect_drift(ref_series, cur_series, threshold=0.05):
@@ -27,7 +26,7 @@ def detect_drift(ref_series, cur_series, threshold=0.05):
 
 
 def generate_drift_report():
-    """Run KS drift detection on all features and save JSON report."""
+    """Run KS drift detection on the weather features and save JSON report."""
     reference = pd.read_csv(_REF)
     current   = pd.read_csv(_CUR)
 
