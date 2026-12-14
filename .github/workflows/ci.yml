@@ -80,6 +80,11 @@ jobs:
             if curl -fs "$SERVICE_URL/version" | grep -q "${{ github.sha }}"; then
               echo "Live: $SERVICE_URL runs ${{ github.sha }}"
               curl -fsS "$SERVICE_URL/health"
+              echo
+              # one real prediction on the live API
+              curl -fsS -X POST "$SERVICE_URL/predict" -H "Content-Type: application/json" \
+                -d '{"irradiation": 0.8, "module_temperature": 45.0, "ambient_temperature": 32.0, "date_time": "2020-06-01 12:00:00"}' \
+                | tee /dev/stderr | grep -q '"status":"success"'
               exit 0
             fi
             sleep 15
