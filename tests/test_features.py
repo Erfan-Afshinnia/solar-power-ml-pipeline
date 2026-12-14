@@ -7,6 +7,7 @@ import pytest
 sys.path.append(str(Path(__file__).parents[1]))
 
 from src.features.build_features import build_features, FEATURES
+from src.feature_store.materialize import build_feature_dataset
 
 
 def make_raw(times):
@@ -39,3 +40,11 @@ def test_does_not_change_the_input():
     before = raw.copy()
     build_features(raw)
     pd.testing.assert_frame_equal(raw, before)
+
+
+def test_feature_store_can_stop_at_a_date():
+    """Used to simulate new data arriving: nothing after the cut-off may be included."""
+    store = build_feature_dataset(until="2020-06-10 23:45", save=False)
+    assert store["DATE_TIME"].max() == pd.Timestamp("2020-06-10 23:45")
+    assert store["DATE_TIME"].is_monotonic_increasing
+    assert list(store.columns[2:10]) == FEATURES

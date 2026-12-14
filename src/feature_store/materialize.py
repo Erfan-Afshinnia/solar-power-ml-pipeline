@@ -10,8 +10,13 @@ _OUT_DIR = _ROOT / "feature_repo" / "data"
 _PARQUET = _OUT_DIR / "features.parquet"
 
 
-def build_feature_dataset() -> pd.DataFrame:
-    """Build complete feature dataset and save as parquet."""
+def build_feature_dataset(until: str | None = None, save: bool = True) -> pd.DataFrame:
+    """Build the feature dataset and save it as parquet.
+
+    until: keep only readings up to this time (e.g. "2020-06-10 23:45").
+           Used to simulate new data arriving over time.
+    save:  write the parquet file (False returns the data only).
+    """
     print("── Building feature dataset ─────────────────────")
 
     gen     = pd.read_csv(_GEN)
@@ -31,6 +36,8 @@ def build_feature_dataset() -> pd.DataFrame:
         weather[["DATE_TIME", "AMBIENT_TEMPERATURE", "MODULE_TEMPERATURE", "IRRADIATION"]],
         on="DATE_TIME", how="inner"
     )
+    if until is not None:
+        df = df[df["DATE_TIME"] <= pd.Timestamp(until)].reset_index(drop=True)
 
     # Build model features using the shared feature-engineering pipeline
     features = build_features(df)
@@ -46,15 +53,20 @@ def build_feature_dataset() -> pd.DataFrame:
     df["event_timestamp"] = df["DATE_TIME"].dt.tz_localize("UTC")
     df["plant_id"]        = 1  # single plant
 
-    # ── Save as parquet ───────────────────────────────────
-    _OUT_DIR.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(_PARQUET, index=False)
+    print(f"✅ Feature dataset: {len(df)} rows × {len(df.columns)} cols "
+          f"({df['DATE_TIME'].min()} to {df['DATE_TIME'].max()})")
 
-    print(f"✅ Feature dataset: {len(df)} rows × {len(df.columns)} cols")
-    print(f"✅ Saved → {_PARQUET}")
-    print(f"\nColumns: {list(df.columns)}")
+    # ── Save as parquet ───────────────────────────────────
+    if save:
+        _OUT_DIR.mkdir(parents=True, exist_ok=True)
+        df.to_parquet(_PARQUET, index=False)
+        print(f"✅ Saved → {_PARQUET}")
     return df
 
 
 if __name__ == "__main__":
-    build_feature_dataset()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build the feature store.")
+    parser.add_argument("--until", help="Keep readings up to this time, e.g. '2020-06-10 23:45'.")
+    build_feature_dataset(until=parser.parse_args().until)

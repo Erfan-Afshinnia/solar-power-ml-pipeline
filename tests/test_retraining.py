@@ -8,9 +8,11 @@ import pytest
 
 sys.path.append(str(Path(__file__).parents[1]))
 
+from src.monitoring import generate_report
 from src.monitoring.generate_report import detect_drift
 from src.pipeline import promote
 from src.pipeline import run_pipeline as rp
+from src.pipeline.tune import tuning_split
 
 
 # ── Drift detection (KS test) ─────────────────────────────
@@ -25,6 +27,44 @@ def test_drift_for_shifted_distribution():
     rng = np.random.default_rng(0)
     result = detect_drift(pd.Series(rng.normal(0, 1, 500)), pd.Series(rng.normal(2, 1, 500)))
     assert result["drift_detected"] is True
+
+
+def test_drift_check_uses_weather_features_only():
+    """Calendar features always differ between periods, so they must not count as drift."""
+    assert generate_report.FEATURE_COLS == ["IRRADIATION", "MODULE_TEMPERATURE", "AMBIENT_TEMPERATURE"]
+
+
+def test_calendar_shift_alone_is_not_drift(tmp_path, monkeypatch):
+    """Same weather, different dates: the report must show no drift."""
+    rng = np.random.default_rng(1)
+
+    def period(start):
+        n = 96 * 7
+        dates = pd.date_range(start, periods=n, freq="15min")
+        return pd.DataFrame({
+            "IRRADIATION": rng.uniform(0, 1, n), "MODULE_TEMPERATURE": rng.normal(35, 5, n),
+            "AMBIENT_TEMPERATURE": rng.normal(28, 3, n),
+            "MONTH": dates.month, "DAY_OF_YEAR": dates.dayofyear,
+        })
+
+    period("2020-05-15").to_csv(tmp_path / "ref.csv", index=False)
+    period("2020-06-11").to_csv(tmp_path / "cur.csv", index=False)
+    monkeypatch.setattr(generate_report, "_REF", tmp_path / "ref.csv")
+    monkeypatch.setattr(generate_report, "_CUR", tmp_path / "cur.csv")
+    monkeypatch.setattr(generate_report, "_OUT", tmp_path / "drift_report.json")
+    report = generate_report.generate_drift_report()
+    assert report["summary"]["drifted_features"] == 0
+    assert "MONTH" not in report["features"] and "DAY_OF_YEAR" not in report["features"]
+
+
+# ── Tuning ────────────────────────────────────────────────
+
+@pytest.mark.parametrize("n_rows", [2487, 3157, 1000])
+def test_tuning_never_uses_the_test_set(n_rows):
+    """Fit and validation rows must all come before the test set (the last 20%)."""
+    fit_end, validation_end = tuning_split(n_rows)
+    test_start = int(n_rows * 0.8)
+    assert 0 < fit_end < validation_end <= test_start
 
 
 # ── Drift gate ────────────────────────────────────────────
