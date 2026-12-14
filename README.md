@@ -90,7 +90,7 @@ The forecast beats persistence and same-time-yesterday in every week, with 35–
 
 ## API
 
-`GET /health` · `POST /predict` · `POST /predict/batch`
+`GET /health` · `GET /version` · `POST /predict` · `POST /predict/batch`
 
 Example input: `irradiation=0.8, module_temperature=45.0, ambient_temperature=32.0, date_time="2020-06-01 12:00:00"`
 
@@ -100,13 +100,13 @@ Docs: `http://127.0.0.1:8000/docs`
 
 ## Testing
 
-33 tests cover:
+34 tests cover:
 
 - **Prediction:** daytime and night-time outputs, non-negative values, batch prediction, missing columns
 - **Features:** column order shared by training and inference, time features, a feature store that stops at a date
 - **Retraining:** KS drift detection on weather features only (a change of dates alone is not drift), the drift gate and the `--force` option, champion promotion only when MAE improves (with backup)
 - **Tuning:** fit and validation data always come before the test set
-- **API:** `/health`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, non-CSV files)
+- **API:** `/health`, `/version`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, non-CSV files)
 - **Forecast:** the target is 1 hour ahead and every input comes from the past
 
 Run: `pip install -r requirements.txt pytest==9.1.1 httpx==0.29.0 && pytest tests/ -v`
@@ -118,6 +118,18 @@ Dependencies are pinned in `requirements.txt` and tested on Python 3.13.
 `docker build -t solar-power-predictor .`
 
 `docker run -p 8000:8000 solar-power-predictor`
+
+## Deployment
+
+On every push to `main`, CI (`.github/workflows/ci.yml`):
+
+1. runs the tests,
+2. builds the Docker image and checks that the API starts,
+3. pushes the image to GitHub Container Registry (`ghcr.io/erfan-afshinnia/solar-power-ml-pipeline`, tagged with the commit and `latest`),
+4. tells Render to deploy that exact image (free plan, defined in `render.yaml`),
+5. waits until the live API's `GET /version` reports the new commit.
+
+The image uses the CPU-only XGBoost build. The API uses about 230 MB of memory; Render's free plan has 512 MB. The free plan stops the service after 15 minutes without traffic, so the first request after a pause can take about a minute.
 
 ## CI/CD
 

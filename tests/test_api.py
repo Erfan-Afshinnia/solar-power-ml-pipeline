@@ -25,6 +25,13 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
+def test_version(monkeypatch):
+    monkeypatch.setenv("GIT_SHA", "abc123")
+    response = client.get("/version")
+    assert response.status_code == 200
+    assert response.json() == {"git_sha": "abc123", "model": "xgb_champion.json"}
+
+
 def test_predict():
     response = client.post("/predict", json=SUNNY_NOON)
     assert response.status_code == 200

@@ -2,7 +2,8 @@ pandas==3.0.5
 pyarrow==26.0.1
 numpy==2.5.3
 scikit-learn==1.9.1
-xgboost==3.4.1
+xgboost-cpu==3.4.1; sys_platform == "linux"   # Docker and CI: no GPU libraries
+xgboost==3.4.1; sys_platform != "linux"
 fastapi==0.115.0
 uvicorn==0.30.0
 pydantic==2.13.5

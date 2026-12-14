@@ -1,4 +1,5 @@
 import io
+import os
 import pandas as pd
 from datetime import datetime
 from fastapi import FastAPI, HTTPException, UploadFile, File
@@ -34,6 +35,11 @@ def root():
 @app.get("/health")
 def health():
     return{"status": "ok"}
+
+@app.get("/version")
+def version():
+    """Which commit and model this server runs. CI uses it to check a deploy went live."""
+    return {"git_sha": os.getenv("GIT_SHA", "unknown"), "model": "xgb_champion.json"}
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(request: PredictionRequest):

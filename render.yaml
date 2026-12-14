@@ -1,0 +1,11 @@
+# Render Blueprint: one free web service that runs the image CI pushes to
+# GitHub Container Registry. In the Render Dashboard: New > Blueprint > this repo.
+services:
+  - type: web
+    name: solar-power-ml-pipeline
+    runtime: image
+    image:
+      url: ghcr.io/erfan-afshinnia/solar-power-ml-pipeline:latest
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health

@@ -10,6 +10,7 @@ on:
 # ── Opt into Node.js 24 to silence deprecation warnings ──
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  IMAGE: ghcr.io/erfan-afshinnia/solar-power-ml-pipeline
 
 jobs:
   test:
@@ -34,16 +35,54 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     needs: test
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Build Docker image
-        run: docker build -t solar-power-predictor .
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
 
       - name: Verify API starts
         run: |
-          docker run -d -p 8000:8000 --name test-container solar-power-predictor
-          sleep 5
+          docker run -d -p 8000:8000 --name test-container "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/health && break; sleep 1; done
           curl -f http://localhost:8000/health
+          curl -fs http://localhost:8000/version | grep -q "${{ github.sha }}"
           docker stop test-container
+
+      - name: Push image to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push --all-tags "$IMAGE"
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}   # secret, from Render: Settings > Deploy Hook
+      SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}          # e.g. https://<name>.onrender.com
+    steps:
+      - name: Trigger Render deploy of this commit's image
+        if: env.DEPLOY_HOOK != ''
+        run: |
+          IMG=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=''))" "$IMAGE:${{ github.sha }}")
+          curl -fsS -X POST "$DEPLOY_HOOK&imgURL=$IMG"
+
+      - name: Check the live API runs this commit
+        if: env.DEPLOY_HOOK != '' && env.SERVICE_URL != ''
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fs "$SERVICE_URL/version" | grep -q "${{ github.sha }}"; then
+              echo "Live: $SERVICE_URL runs ${{ github.sha }}"
+              curl -fsS "$SERVICE_URL/health"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "The live API did not switch to this commit within 10 minutes"
+          exit 1
