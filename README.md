@@ -12,6 +12,8 @@
 
 End-to-end ML pipeline that estimates a solar plant's AC power from on-site weather readings and time features, plus a separate 1-hour-ahead forecast.
 
+**Live API:** https://solar-power-ml-pipeline.onrender.com · [interactive docs](https://solar-power-ml-pipeline.onrender.com/docs) (free hosting: after 15 minutes without traffic, the first request takes about a minute)
+
 ## Features
 
 Shared feature engineering, XGBoost training, hyperparameter tuning on a time-ordered validation split, chronological evaluation, a simulation of new data arriving, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
@@ -92,11 +94,21 @@ The forecast beats persistence and same-time-yesterday in every week, with 35–
 
 `GET /health` · `GET /version` · `POST /predict` · `POST /predict/batch`
 
-Example input: `irradiation=0.8, module_temperature=45.0, ambient_temperature=32.0, date_time="2020-06-01 12:00:00"`
+Try the live API:
 
-Current champion output for this example: **22243.51 kW**
+```bash
+curl -X POST https://solar-power-ml-pipeline.onrender.com/predict \
+  -H "Content-Type: application/json" \
+  -d '{"irradiation": 0.8, "module_temperature": 45.0, "ambient_temperature": 32.0, "date_time": "2020-06-01 12:00:00"}'
+```
 
-Docs: `http://127.0.0.1:8000/docs`
+Response from the current champion:
+
+```json
+{"predicted_ac_power_kw": 22243.51, "date_time": "2020-06-01 12:00:00", "irradiation": 0.8, "status": "success"}
+```
+
+Docs: https://solar-power-ml-pipeline.onrender.com/docs (locally: `http://127.0.0.1:8000/docs`)
 
 ## Testing
 
@@ -127,7 +139,7 @@ On every push to `main`, CI (`.github/workflows/ci.yml`):
 2. builds the Docker image and checks that the API starts,
 3. pushes the image to GitHub Container Registry (`ghcr.io/erfan-afshinnia/solar-power-ml-pipeline`, tagged with the commit and `latest`),
 4. tells Render to deploy that exact image (free plan, defined in `render.yaml`),
-5. waits until the live API's `GET /version` reports the new commit.
+5. waits until the live API's `GET /version` reports the new commit, then makes one real prediction on it.
 
 The image uses the CPU-only XGBoost build. The API uses about 230 MB of memory; Render's free plan has 512 MB. The free plan stops the service after 15 minutes without traffic, so the first request after a pause can take about a minute.
 
