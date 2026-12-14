@@ -21,7 +21,7 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.features.build_features import build_features, FEATURES
+from src.features.build_features import FEATURES, build_features
 from src.validation.schemas import generation_schema, validate, weather_schema
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -9,7 +9,12 @@ sys.path.append(str(Path(__file__).parents[1]))
 from src.api.main import PredictionRequest
 from src.feature_store.materialize import build_feature_dataset
 from src.validation.schemas import (
-    INPUT_LIMITS, batch_input_schema, feature_schema, generation_schema, validate, weather_schema,
+    INPUT_LIMITS,
+    batch_input_schema,
+    feature_schema,
+    generation_schema,
+    validate,
+    weather_schema,
 )
 
 RAW = Path(__file__).parents[1] / "data" / "raw"

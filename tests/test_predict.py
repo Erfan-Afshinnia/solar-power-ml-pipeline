@@ -1,8 +1,10 @@
 import sys
 from pathlib import Path
+
 sys.path.append(str(Path(__file__).parents[1]))
 
 from src.models.predict import predict_single
+
 
 def test_sunny_noon_prediction():
     """High irradiation at noon should produce significant power."""
@@ -37,6 +39,7 @@ def test_prediction_is_non_negative():
 def test_predict_batch():
     """Batch prediction should return a df with predictions column."""
     import pandas as pd
+
     from src.models.predict import predict_batch
 
     df = pd.DataFrame([
@@ -64,6 +67,7 @@ def test_predict_batch():
 def test_predict_batch_missing_column():
     """Batch prediction should raise ValueError for missing columns."""
     import pandas as pd
+
     from src.models.predict import predict_batch
 
     df = pd.DataFrame([{

@@ -1,7 +1,8 @@
 # src/monitoring/generate_report.py
-import pandas as pd
 import json
 from pathlib import Path
+
+import pandas as pd
 from scipy import stats
 
 _ROOT = Path(__file__).resolve().parents[2]

@@ -1,7 +1,8 @@
-import pandas as pd
 from pathlib import Path
 
-from src.features.build_features import build_features, FEATURES
+import pandas as pd
+
+from src.features.build_features import FEATURES, build_features
 
 _ROOT    = Path(__file__).resolve().parents[2]
 _PARQUET = _ROOT / "feature_repo" / "data" / "features.parquet"

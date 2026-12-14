@@ -6,8 +6,8 @@ import pytest
 
 sys.path.append(str(Path(__file__).parents[1]))
 
-from src.features.build_features import build_features, FEATURES
 from src.feature_store.materialize import build_feature_dataset
+from src.features.build_features import FEATURES, build_features
 
 
 def make_raw(times):

@@ -3,7 +3,8 @@ import json
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import Annotated
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
@@ -33,7 +34,7 @@ if not logger.handlers:
 
 def log_event(event: str, **fields) -> None:
     logger.info(json.dumps({
-        "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "time": datetime.now(UTC).isoformat(timespec="seconds"),
         "event": event,
         "git_sha": os.getenv("GIT_SHA", "unknown"),
         **fields,
@@ -91,7 +92,7 @@ def predict(request: PredictionRequest):
             ambient_temperature=request.ambient_temperature,
             date_time=request.date_time
         ), 2)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - API boundary: log any failure, answer 500
         log_event("error", endpoint="/predict", status=500, inputs=request.model_dump(), error=str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -105,7 +106,7 @@ def predict(request: PredictionRequest):
     )
 
 @app.post("/predict/batch")
-async def predict_batch_endpoint(file: UploadFile = File(...)):
+async def predict_batch_endpoint(file: Annotated[UploadFile, File()]):
     """
     Accept a CSV file and return predictions for all rows.
     Required CSV columns:
@@ -135,7 +136,7 @@ async def predict_batch_endpoint(file: UploadFile = File(...)):
     except ValueError as e:
         log_event("rejected", endpoint="/predict/batch", status=400, reasons=[str(e)])
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - API boundary: log any failure, answer 500
         log_event("error", endpoint="/predict/batch", status=500, error=str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
