@@ -1,11 +1,9 @@
 import json
-import numpy as np
-import pandas as pd
-import xgboost as xgb
 from pathlib import Path
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_absolute_error, r2_score
 
+import xgboost as xgb
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import train_test_split
 
 _ROOT      = Path(__file__).resolve().parents[2]
 _GEN       = _ROOT / "data" / "raw" / "Plant_1_Generation_Data.csv"
@@ -19,6 +17,7 @@ FEATURES = [
 ]
 
 from src.feature_store.retrieve import get_training_features
+
 
 def train_candidate() -> dict:
     """

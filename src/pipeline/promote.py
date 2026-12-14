@@ -3,7 +3,6 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-
 _ROOT = Path(__file__).resolve().parents[2]
 _CHAMPION = _ROOT / "models" / "xgb_champion.json"
 _CANDIDATE = _ROOT / "models" / "xgb_candidate.json"

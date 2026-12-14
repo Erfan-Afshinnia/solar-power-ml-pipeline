@@ -1,9 +1,10 @@
 # src/monitoring/dashboard.py
 import json
-import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
 from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import streamlit as st
 from sklearn.metrics import mean_absolute_error, r2_score
 
 st.set_page_config(

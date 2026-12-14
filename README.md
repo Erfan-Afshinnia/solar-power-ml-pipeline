@@ -10,13 +10,51 @@
   <img alt="Pipeline overview: plant and weather data, feature engineering into a Parquet feature store, XGBoost training on a chronological split, champion/candidate promotion by MAE, and FastAPI serving in Docker, with weekly retraining in GitHub Actions and KS-test drift monitoring." src="assets/cover_light.png">
 </picture>
 
-End-to-end ML pipeline that estimates a solar plant's AC power from on-site weather readings and time features, plus a separate 1-hour-ahead forecast.
+**Estimates a 22-inverter solar plant's AC power from on-site weather readings, with a full MLOps loop around the model.**
+
+- **Accuracy:** MAE **432 kW** (R² 0.993, 3.7% of mean daytime output) on a held-out final week; 3.9–5.1% error across 4 week-by-week tests.
+- **Engineering:** drift-gated retraining with champion/candidate promotion, Pandera data checks, 49 tests, and CI/CD that deploys every merge to a live FastAPI service.
+- **Limits:** 34 days of 2020 data from one season; the 1-hour forecast is only about 9% better than a fair baseline.
 
 **Live API:** https://solar-power-ml-pipeline.onrender.com · [interactive docs](https://solar-power-ml-pipeline.onrender.com/docs) (free hosting: after 15 minutes without traffic, the first request takes about a minute)
 
-## Features
+## Quick start
 
-Shared feature engineering, XGBoost training, hyperparameter tuning on a time-ordered validation split, chronological evaluation, a simulation of new data arriving, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, data validation with Pandera, FastAPI inference with JSON prediction logs, batch prediction, Docker, pytest, and GitHub Actions.
+```bash
+git clone https://github.com/Erfan-Afshinnia/solar-power-ml-pipeline.git
+cd solar-power-ml-pipeline
+pip install -r requirements.txt
+uvicorn src.api.main:app --port 8000        # API docs: http://127.0.0.1:8000/docs
+```
+
+More:
+
+```bash
+pip install pytest==9.1.1 httpx==0.29.0 && pytest tests/ -v   # 49 tests
+PYTHONPATH=. python src/pipeline/simulate_new_week.py          # tune, train, then a new week arrives
+PYTHONPATH=. python src/evaluation/robustness.py               # week-by-week test, second plant, 1-hour forecast
+docker build -t solar-power-predictor . && docker run -p 8000:8000 solar-power-predictor
+```
+
+## Key results
+
+| What | Result |
+|---|---|
+| Champion on the held-out final week (11–17 June 2020) | MAE 432 kW · R² 0.993 · 3.7% of mean daytime output |
+| Compared with linear regression on weather | 48% lower MAE |
+| Week-by-week test, 4 weeks (Plant 1) | MAE 447–660 kW · 3.9–5.1% of mean daytime output |
+| Second plant (many inverter faults) | MAE 1,266–3,113 kW: weather cannot explain the faults |
+| 1-hour-ahead forecast | 35–41% better than persistence; about 9% better than scaled persistence |
+
+Details: [Results](#results) · [Robustness and forecasting](#robustness-and-forecasting)
+
+## What's inside
+
+- **Modelling:** shared feature code for training and serving, XGBoost tuned on a time-ordered validation split, week-by-week testing on two plants, a separate 1-hour-ahead forecast
+- **MLOps:** KS-test drift check on weather features, drift-gated retraining, champion/candidate promotion, a simulation of new data arriving
+- **Data quality:** Pandera checks on raw data, features and API input
+- **Serving:** FastAPI with single and batch prediction, JSON prediction logs, Docker, live on Render
+- **Engineering:** 49 tests, ruff and pre-commit, pinned dependencies, GitHub Actions CI/CD
 
 ## Model
 
@@ -152,6 +190,8 @@ Run: `pip install -r requirements.txt pytest==9.1.1 httpx==0.29.0 && pytest test
 
 Dependencies are pinned in `requirements.txt` and tested on Python 3.13.
 
+Code checks: `ruff check .` (settings in `pyproject.toml`). CI runs it on every change. To run it before each commit, plus YAML, TOML, merge-conflict and large-file checks: `pip install pre-commit==4.7.0 && pre-commit install`.
+
 ## Docker
 
 `docker build -t solar-power-predictor .`
@@ -178,7 +218,7 @@ The drift check compares `data/processed/current_data.csv` (the newest data) wit
 
 ## Tech Stack
 
-Python · pandas · NumPy · scikit-learn · XGBoost · FastAPI · Streamlit · PyArrow · pytest · Docker · GitHub Actions
+Python · pandas · NumPy · scikit-learn · XGBoost · Pandera · FastAPI · Streamlit · PyArrow · pytest · ruff · pre-commit · Docker · GitHub Actions · GitHub Container Registry · Render
 
 ## Dataset
 

@@ -14,7 +14,6 @@ from src.pipeline import promote
 from src.pipeline import run_pipeline as rp
 from src.pipeline.tune import tuning_split
 
-
 # ── Drift detection (KS test) ─────────────────────────────
 
 def test_no_drift_for_same_distribution():
@@ -138,7 +137,7 @@ def use_model_files(tmp_path, monkeypatch):
 
 
 def test_worse_candidate_is_not_promoted(tmp_path, monkeypatch):
-    models, champion, history = use_model_files(tmp_path, monkeypatch)
+    _, champion, history = use_model_files(tmp_path, monkeypatch)
     promoted = promote.promote_candidate({
         "candidate_wins": False, "champion_mae": 400.0, "candidate_mae": 450.0, "improvement": -50.0})
     assert promoted is False

@@ -1,9 +1,10 @@
 # src/pipeline/run_pipeline.py
 import json
 from pathlib import Path
-from src.pipeline.train    import train_candidate
+
 from src.pipeline.evaluate import evaluate_models
-from src.pipeline.promote  import promote_candidate
+from src.pipeline.promote import promote_candidate
+from src.pipeline.train import train_candidate
 
 _ROOT  = Path(__file__).resolve().parents[2]
 _DRIFT = _ROOT / "data" / "processed" / "drift_report.json"
@@ -70,7 +71,7 @@ def run_pipeline(force: bool = False) -> dict:
     print("\n" + "=" * 55)
     print("  PIPELINE COMPLETE")
     print("=" * 55)
-    print(f"  Retrained:  ✅")
+    print("  Retrained:  ✅")
     print(f"  Promoted:   {'✅ New champion deployed' if promoted else '❌ Champion unchanged'}")
     print(f"  Champion MAE after pipeline: "
           f"{evaluation['candidate_mae'] if promoted else evaluation['champion_mae']:,.1f} kW")

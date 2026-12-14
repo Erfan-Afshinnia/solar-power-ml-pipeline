@@ -1,8 +1,9 @@
-import xgboost as xgb
 from pathlib import Path
-from sklearn.metrics import mean_absolute_error
-from src.feature_store.retrieve import get_training_features
 
+import xgboost as xgb
+from sklearn.metrics import mean_absolute_error
+
+from src.feature_store.retrieve import get_training_features
 
 _ROOT = Path(__file__).resolve().parents[2]
 _CHAMPION = _ROOT / "models" / "xgb_champion.json"

@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).parents[1]))
 
-from src.evaluation.robustness import forecast_table, H
+from src.evaluation.robustness import H, forecast_table
 
 
 def make_plant(days=3):
