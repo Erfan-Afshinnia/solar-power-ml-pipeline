@@ -22,6 +22,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.features.build_features import build_features, FEATURES
+from src.validation.schemas import generation_schema, validate, weather_schema
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
@@ -45,6 +46,8 @@ def load_plant(n: int):
     weather = pd.read_csv(RAW / f"Plant_{n}_Weather_Sensor_Data.csv")
     gen["DATE_TIME"] = pd.to_datetime(gen["DATE_TIME"], format=DATE_FORMATS[n])
     weather["DATE_TIME"] = pd.to_datetime(weather["DATE_TIME"])
+    validate(gen, generation_schema)
+    validate(weather, weather_schema)
     return gen, weather
 
 

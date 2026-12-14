@@ -16,7 +16,7 @@ End-to-end ML pipeline that estimates a solar plant's AC power from on-site weat
 
 ## Features
 
-Shared feature engineering, XGBoost training, hyperparameter tuning on a time-ordered validation split, chronological evaluation, a simulation of new data arriving, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, FastAPI inference, batch prediction, Docker, pytest, and GitHub Actions.
+Shared feature engineering, XGBoost training, hyperparameter tuning on a time-ordered validation split, chronological evaluation, a simulation of new data arriving, week-by-week (walk-forward) testing on two plants, 1-hour-ahead forecasting, KS-test drift detection, drift-gated retraining, candidate/champion promotion, data validation with Pandera, FastAPI inference with JSON prediction logs, batch prediction, Docker, pytest, and GitHub Actions.
 
 ## Model
 
@@ -110,15 +110,42 @@ Response from the current champion:
 
 Docs: https://solar-power-ml-pipeline.onrender.com/docs (locally: `http://127.0.0.1:8000/docs`)
 
+## Data validation and logging
+
+Data rules live in `src/validation/schemas.py` (Pandera):
+
+| Data | Rules |
+|---|---|
+| Raw generation readings | no missing values, power ≥ 0, one reading per inverter per time step |
+| Raw weather readings | no missing values, one reading per time step, values within the input limits |
+| Feature table | time steps unique and in time order, features within their ranges |
+| Batch file sent to the API | numbers and dates readable, values within the input limits |
+
+Input limits: irradiation 0–1.5, module temperature 0–100 °C, ambient temperature 10–60 °C. The API's single-request checks use the same limits, so `/predict` and `/predict/batch` accept the same values.
+
+The feature store build and the robustness script stop with a clear message when data breaks a rule, for example:
+
+```
+Invalid weather readings: IRRADIATION: in_range(0.0, 1.5) at row(s) [1], e.g. 2.0; AMBIENT_TEMPERATURE: not_nullable at row(s) [3], e.g. nan
+```
+
+Every request to the API writes one JSON line to the server log (on Render: the service's Logs page): predictions with their inputs, result and response time, and rejected requests with the reason.
+
+```json
+{"time": "2026-12-14T09:56:48+00:00", "event": "prediction", "git_sha": "…", "endpoint": "/predict", "inputs": {"irradiation": 0.8, "module_temperature": 45.0, "ambient_temperature": 32.0, "date_time": "2020-06-01 12:00:00"}, "predicted_ac_power_kw": 22243.51, "latency_ms": 43.8}
+{"time": "2026-12-14T09:56:48+00:00", "event": "rejected", "git_sha": "…", "endpoint": "/predict", "status": 422, "reasons": ["irradiation: Input should be less than or equal to 1.5"]}
+```
+
 ## Testing
 
-34 tests cover:
+49 tests cover:
 
 - **Prediction:** daytime and night-time outputs, non-negative values, batch prediction, missing columns
 - **Features:** column order shared by training and inference, time features, a feature store that stops at a date
 - **Retraining:** KS drift detection on weather features only (a change of dates alone is not drift), the drift gate and the `--force` option, champion promotion only when MAE improves (with backup)
 - **Tuning:** fit and validation data always come before the test set
-- **API:** `/health`, `/version`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, non-CSV files)
+- **Validation:** the real data of both plants passes; negative power, duplicates, missing values, out-of-range values, text in number columns and bad dates are caught; the API and batch checks use the same limits
+- **API:** `/health`, `/version`, `/predict` (including out-of-range input), `/predict/batch` (CSV in and out, missing columns, out-of-range rows, non-CSV files), and the JSON log lines for predictions, batches and rejected requests
 - **Forecast:** the target is 1 hour ahead and every input comes from the past
 
 Run: `pip install -r requirements.txt pytest==9.1.1 httpx==0.29.0 && pytest tests/ -v`
