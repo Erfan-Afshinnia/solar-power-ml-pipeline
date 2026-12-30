@@ -2,6 +2,10 @@ FROM python:3.13.9-slim
 
 LABEL org.opencontainers.image.source="https://github.com/Erfan-Afshinnia/solar-power-ml-pipeline"
 
+# Lets AWS Lambda talk to a normal web server. Outside Lambda it does nothing.
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+ENV PORT=8000
+
 WORKDIR /app
 
 COPY requirements.txt .
