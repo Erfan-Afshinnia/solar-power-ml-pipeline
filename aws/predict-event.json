@@ -1,0 +1,27 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/predict",
+  "rawQueryString": "",
+  "headers": { "content-type": "application/json", "host": "localhost" },
+  "requestContext": {
+    "accountId": "anonymous",
+    "apiId": "test",
+    "domainName": "localhost",
+    "domainPrefix": "test",
+    "http": {
+      "method": "POST",
+      "path": "/predict",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "day3-test"
+    },
+    "requestId": "day3-test",
+    "routeKey": "$default",
+    "stage": "$default",
+    "time": "30/Dec/2026:12:00:00 +0000",
+    "timeEpoch": 1798632000000
+  },
+  "body": "{\"irradiation\": 0.8, \"module_temperature\": 45.0, \"ambient_temperature\": 32.0, \"date_time\": \"2020-06-01 12:00:00\"}",
+  "isBase64Encoded": false
+}
