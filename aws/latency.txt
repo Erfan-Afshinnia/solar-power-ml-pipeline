@@ -1,0 +1,1 @@
+before: cold median 4.33 s (min 4.01, max 5.72, n=5); warm median 414 ms (min 339, max 808, n=20)

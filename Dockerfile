@@ -4,13 +4,13 @@ LABEL org.opencontainers.image.source="https://github.com/Erfan-Afshinnia/solar-
 
 # Lets AWS Lambda talk to a normal web server. Outside Lambda it does nothing.
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
-ENV PORT=8000
+ENV PORT=8000 AWS_LWA_ASYNC_INIT=true
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY requirements-api.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY src/ ./src/
 COPY models/ ./models/

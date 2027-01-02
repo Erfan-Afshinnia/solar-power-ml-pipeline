@@ -1,0 +1,11 @@
+# Packages the API needs at run time. The Docker image installs only these.
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+xgboost-cpu==3.4.1; sys_platform == "linux"   # Docker and CI: no GPU libraries
+xgboost==3.4.1; sys_platform != "linux"
+pandera==0.36.0
+fastapi==0.115.0
+uvicorn==0.30.0
+pydantic==2.13.5
+python-multipart==0.0.32
